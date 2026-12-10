@@ -1,0 +1,39 @@
+@use "sass:list";
+@use "./variables.scss" as *;
+
+.page-title a { border-left: 4px solid var(--tertiary); padding-left: 0.5rem; }
+article h2 { border-bottom: 1px solid var(--lightgray); padding-bottom: 0.25rem; }
+.table-container { overflow-x: auto; }
+.table-container th { color: var(--secondary); text-align: left; }
+.table-container th, .table-container td { min-width: 7rem; vertical-align: top; }
+.table-container tbody tr:nth-child(even) { background: var(--highlight); }
+
+// Design status callouts: > [!confirmed] | [!proposed] | [!legacy] | [!undecided]
+// Colour is never the only signal: each has its own word, mark and border style.
+$statuses: (
+  confirmed: (#3f7d3a, solid, "✔ "),
+  proposed: (#2f6f9e, dashed, "✎ "),
+  legacy: (#7a7066, double, "⌛ "),
+  undecided: (#b06a00, dotted, "? "),
+);
+
+@each $name, $spec in $statuses {
+  .callout[data-callout="#{$name}"] {
+    --color: #{list.nth($spec, 1)};
+    --border: #{list.nth($spec, 1)};
+    --bg: #{rgba(list.nth($spec, 1), 0.1)};
+    border-style: #{list.nth($spec, 2)};
+    border-width: 2px;
+
+    .callout-icon { display: none; }
+    .callout-title-inner::before { content: "#{list.nth($spec, 3)}"; }
+  }
+}
+
+// a double border needs the extra width to show both lines
+.callout[data-callout="legacy"] { border-width: 4px; }
+
+// the long wiki title would otherwise wrap to four lines on phones
+@media all and (max-width: 800px) {
+  .page-title { font-size: 1.05rem; line-height: 1.3; }
+}
